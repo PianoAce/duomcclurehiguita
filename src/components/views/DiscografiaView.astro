@@ -22,12 +22,16 @@ async function resolveTrack(track: string) {
 
 const todos = await getCollection("discografia");
 
-const disponibles = todos.filter((a: CollectionEntry<"discografia">) => a.data.estado === "lanzado");
+const disponiblesTodos = todos.filter((a: CollectionEntry<"discografia">) => a.data.estado === "lanzado");
+const destacado = disponiblesTodos.find((a: CollectionEntry<"discografia">) => a.data.destacado);
+const disponibles = disponiblesTodos.filter((a: CollectionEntry<"discografia">) => a !== destacado);
 
 function spotifyEmbedSrc(album: CollectionEntry<"discografia">) {
   const spotify = album.data.plataformas.find((p: { nombre: string; url: string }) => p.nombre === "Spotify");
   return spotify?.url.replace("open.spotify.com/album/", "open.spotify.com/embed/album/");
 }
+
+const destacadoSrc = destacado ? spotifyEmbedSrc(destacado) : undefined;
 
 const proximos = MOSTRAR_PROXIMOS
   ? await Promise.all(
@@ -50,6 +54,26 @@ const proximos = MOSTRAR_PROXIMOS
 
 <section class="px-6 py-20 md:py-28">
   <div class="mx-auto max-w-4xl">
+    {
+      destacado && (
+        <div class="mb-16 border border-coyote/30 bg-bone px-6 py-8 md:px-10">
+          <p class="text-xs uppercase tracking-widest text-kobicha">{t.newRelease}</p>
+          <p class="mt-4 font-display text-2xl md:text-3xl">{destacado.data.titulo}</p>
+          {destacadoSrc && (
+            <iframe
+              class="mt-4 w-full"
+              style="border-radius:12px; border:0"
+              src={destacadoSrc}
+              title={`Spotify — ${destacado.data.titulo}`}
+              height="352"
+              allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+              loading="lazy"
+            />
+          )}
+        </div>
+      )
+    }
+
     <h2 class="font-display text-2xl">{t.availableNow}</h2>
     <div class="mt-10 grid gap-x-10 gap-y-14 md:grid-cols-2">
       {

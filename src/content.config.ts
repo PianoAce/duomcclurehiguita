@@ -60,6 +60,9 @@ const discografia = defineCollection({
         .array(z.object({ nombre: z.string(), url: z.string().url() }))
         .default([]),
       estado: z.enum(["lanzado", "proximamente"]),
+      // Lo saca del grid normal y lo muestra en su propia tarjeta arriba,
+      // igual que `destacado` en conciertos.
+      destacado: z.boolean().default(false),
     }),
 });
 
