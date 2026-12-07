@@ -39,7 +39,16 @@ const lugarLinea = [data.lugar, data.direccion ?? `${data.ciudad}, ${pais}`].fil
 const descripcion = (lang === "en" && data.descripcion_en) || data.descripcion;
 
 const programa = await Promise.all(data.programa.map(resolveProgramaItem));
-const programaLinea = programa.map((p) => `${p.label}${p.estreno ? ` (${t.premiere})` : ""}`).join(" · ");
+// Varias obras del mismo compositor en un programa solo deben aparecer una
+// vez aquí (se listan compositores, no títulos) — si no, un compositor con
+// dos piezas se ve como un nombre repetido por error.
+const compositores = new Map<string, boolean>();
+for (const p of programa) {
+  compositores.set(p.label, (compositores.get(p.label) ?? false) || p.estreno);
+}
+const programaLinea = [...compositores]
+  .map(([label, estreno]) => `${label}${estreno ? ` (${t.premiere})` : ""}`)
+  .join(" · ");
 
 const isPhoneLink = data.boleteria_url?.startsWith("tel:");
 const ctaLabel = isPhoneLink ? t.reservations : t.tickets;
